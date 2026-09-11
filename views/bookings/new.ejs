@@ -1,0 +1,418 @@
+<%- layout('/layouts/boilerplate') %>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --red:      #e63946;
+    --red-dark: #c1121f;
+    --red-soft: #fff0f0;
+    --ink:      #1a1a2e;
+    --muted:    #6b7280;
+    --border:   #e5e7eb;
+    --surface:  #fafafa;
+    --white:    #ffffff;
+    --radius:   18px;
+    --shadow:   0 4px 32px rgba(0,0,0,0.08);
+  }
+
+  .bk-page {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff8f8 0%, #f9fafb 60%);
+    padding: 2rem 1rem 4rem;
+  }
+
+  .bk-shell {
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* ── Breadcrumb ── */
+  .bk-crumb {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 1.6rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bk-crumb a { color: var(--red); text-decoration: none; font-weight: 500; }
+
+  /* ── Hero title ── */
+  .bk-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    color: var(--ink);
+    margin-bottom: 0.3rem;
+    line-height: 1.2;
+  }
+  .bk-subtitle {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 1.8rem;
+  }
+
+  /* ── Listing mini card ── */
+  .listing-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.1rem 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .listing-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--red);
+    border-radius: 4px 0 0 4px;
+  }
+  .listing-img {
+    width: 64px; height: 64px;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .listing-img-placeholder {
+    width: 64px; height: 64px;
+    border-radius: 12px;
+    background: var(--red-soft);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.6rem; flex-shrink: 0;
+  }
+  .listing-name {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .listing-loc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .listing-price {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--red);
+    margin-top: 4px;
+  }
+  .listing-price span { font-weight: 400; font-size: 0.8rem; color: var(--muted); }
+
+  /* ── Form card ── */
+  .form-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.8rem;
+    border: 1px solid var(--border);
+    margin-bottom: 1.2rem;
+  }
+
+  .form-section-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .date-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 480px) {
+    .date-grid { grid-template-columns: 1fr; }
+  }
+
+  .date-field label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 6px;
+  }
+  .date-field input[type="date"] {
+    width: 100%;
+    padding: 0.7rem 1rem;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.92rem;
+    color: var(--ink);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .date-field input[type="date"]:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px rgba(230,57,70,0.1);
+    background: var(--white);
+  }
+  .date-field .invalid-feedback {
+    font-size: 0.78rem;
+    color: var(--red);
+    margin-top: 4px;
+    display: none;
+  }
+  .was-validated .date-field input:invalid ~ .invalid-feedback { display: block; }
+
+  /* ── Price preview ── */
+  .price-preview {
+    margin-top: 1.2rem;
+    background: linear-gradient(135deg, var(--red-soft), #fff5f5);
+    border: 1px solid #fcd9dc;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    animation: fadeIn 0.3s ease;
+  }
+  .price-preview.show { display: flex; }
+  .price-preview-label { font-family: 'DM Sans', sans-serif; font-size: 0.85rem; color: var(--muted); }
+  .price-preview-nights { font-weight: 600; color: var(--ink); }
+  .price-preview-total { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--red); font-weight: 700; }
+
+  /* ── Booked dates ── */
+  .booked-alert {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 1rem 1.2rem;
+    margin-top: 1rem;
+  }
+  .booked-alert-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #92400e;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .booked-dates-list {
+    list-style: none;
+    padding: 0; margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .booked-dates-list li {
+    background: #fef3c7;
+    color: #78350f;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* ── Buttons ── */
+  .btn-primary-red {
+    width: 100%;
+    padding: 0.9rem;
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 16px rgba(230,57,70,0.3);
+  }
+  .btn-primary-red:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(230,57,70,0.4);
+  }
+  .btn-primary-red:active { transform: translateY(0); }
+
+  .btn-ghost {
+    width: 100%;
+    padding: 0.75rem;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.9rem;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: 0.75rem;
+  }
+  .btn-ghost:hover { border-color: var(--muted); color: var(--ink); }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="bk-page">
+  <div class="bk-shell">
+
+    <!-- Breadcrumb -->
+    <div class="bk-crumb">
+      <a href="/listings">Listings</a>
+      <span>›</span>
+      <a href="/listings/<%= listing._id %>"><%= listing.title %></a>
+      <span>›</span>
+      <span>Book</span>
+    </div>
+
+    <!-- Title -->
+    <h1 class="bk-title">Choose Your Dates</h1>
+    <p class="bk-subtitle">Select check-in and check-out to continue</p>
+
+    <!-- Listing mini card -->
+    <div class="listing-card">
+      <% if (listing.images && listing.images.length > 0) { %>
+        <img src="<%= listing.images[0].url.replace('/upload','/upload/w_128,h_128,c_fill') %>" class="listing-img" alt="">
+      <% } else { %>
+        <div class="listing-img-placeholder">🏠</div>
+      <% } %>
+      <div>
+        <div class="listing-name"><%= listing.title %></div>
+        <div class="listing-loc">📍 <%= listing.location %>, <%= listing.country %></div>
+        <div class="listing-price">₹<%= listing.price.toLocaleString('en-IN') %> <span>/ raat</span></div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form action="/listings/<%= listing._id %>/bookings/payment" method="POST" id="booking-form" novalidate>
+      <div class="form-card">
+        <div class="form-section-label">📅 Stay Duration</div>
+
+        <div class="date-grid">
+          <div class="date-field">
+            <label for="checkIn">Check-in</label>
+            <input type="date" id="checkIn" name="checkIn" required
+              min="<%= new Date().toISOString().split('T')[0] %>">
+            <div class="invalid-feedback">Date choose karo</div>
+          </div>
+          <div class="date-field">
+            <label for="checkOut">Check-out</label>
+            <input type="date" id="checkOut" name="checkOut" required
+              min="<%= new Date().toISOString().split('T')[0] %>">
+            <div class="invalid-feedback">Date choose karo</div>
+          </div>
+        </div>
+
+        <!-- Price preview -->
+        <div class="price-preview" id="price-preview">
+          <div>
+            <div class="price-preview-label">Estimated Total</div>
+            <div class="price-preview-nights" id="nights-text"></div>
+          </div>
+          <div class="price-preview-total" id="total-price"></div>
+        </div>
+
+        <!-- Booked dates warning -->
+        <% if (existingBookings.length > 0) { %>
+        <div class="booked-alert">
+          <div class="booked-alert-title">⚠️ Already booked dates</div>
+          <ul class="booked-dates-list">
+            <% existingBookings.forEach(b => { %>
+              <li>
+                <%= new Date(b.checkIn).toLocaleDateString('en-IN', {day:'numeric',month:'short'}) %>
+                →
+                <%= new Date(b.checkOut).toLocaleDateString('en-IN', {day:'numeric',month:'short'}) %>
+              </li>
+            <% }) %>
+          </ul>
+        </div>
+        <% } %>
+      </div>
+
+      <button type="submit" class="btn-primary-red">Continue to Payment →</button>
+      <a href="/listings/<%= listing._id %>" class="btn-ghost">← Back to Listing</a>
+    </form>
+
+  </div>
+</div>
+
+<script>
+  const pricePerNight = <%= listing.price %>;
+  const checkInInput  = document.getElementById('checkIn');
+  const checkOutInput = document.getElementById('checkOut');
+  const preview       = document.getElementById('price-preview');
+  const form          = document.getElementById('booking-form');
+
+  const bookedRanges = <%- JSON.stringify(existingBookings.map(b => ({
+    checkIn:  new Date(b.checkIn).toISOString().split('T')[0],
+    checkOut: new Date(b.checkOut).toISOString().split('T')[0]
+  }))) %>;
+
+  function isDateBlocked(dateStr) {
+    return bookedRanges.some(r => dateStr >= r.checkIn && dateStr < r.checkOut);
+  }
+
+  checkInInput.addEventListener('change', () => {
+    if (checkInInput.value) {
+      if (isDateBlocked(checkInInput.value)) {
+        checkInInput.value = '';
+        alert('Yeh date already booked hai! Doosri date choose karo.');
+        return;
+      }
+      const next = new Date(checkInInput.value);
+      next.setDate(next.getDate() + 1);
+      checkOutInput.min = next.toISOString().split('T')[0];
+      if (checkOutInput.value && checkOutInput.value <= checkInInput.value) checkOutInput.value = '';
+    }
+    updatePreview();
+  });
+
+  checkOutInput.addEventListener('change', () => {
+    if (checkOutInput.value && isDateBlocked(checkOutInput.value)) {
+      checkOutInput.value = '';
+      alert('Yeh date already booked hai! Doosri date choose karo.');
+      return;
+    }
+    updatePreview();
+  });
+
+  function updatePreview() {
+    if (checkInInput.value && checkOutInput.value) {
+      const nights = Math.ceil((new Date(checkOutInput.value) - new Date(checkInInput.value)) / 86400000);
+      if (nights > 0) {
+        document.getElementById('nights-text').textContent = nights + (nights === 1 ? ' raat' : ' raatein');
+        document.getElementById('total-price').textContent = '₹' + (nights * pricePerNight).toLocaleString('en-IN');
+        preview.classList.add('show');
+        return;
+      }
+    }
+    preview.classList.remove('show');
+  }
+
+  // Bootstrap-style validation
+  form.addEventListener('submit', e => {
+    if (!form.checkValidity()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    form.classList.add('was-validated');
+  });
+</script>

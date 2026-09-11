@@ -1,0 +1,458 @@
+<%- layout('/layouts/boilerplate') %>
+
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --red:      #e63946;
+    --red-dark: #c1121f;
+    --red-soft: #fff0f0;
+    --ink:      #1a1a2e;
+    --muted:    #6b7280;
+    --border:   #e5e7eb;
+    --surface:  #fafafa;
+    --white:    #ffffff;
+    --radius:   20px;
+    --shadow:   0 8px 48px rgba(0,0,0,0.10);
+  }
+
+  @media print {
+    nav, .navbar, .no-print, .flash-msg { display: none !important; }
+    body { background: white !important; }
+    .receipt-wrapper { box-shadow: none !important; border: none !important; }
+    .rc-page { background: white !important; padding: 0 !important; }
+  }
+
+  .rc-page {
+    min-height: 100vh;
+    background: linear-gradient(160deg, #fff8f8 0%, #f0f4ff 100%);
+    padding: 2rem 1rem 4rem;
+  }
+  .rc-shell { max-width: 680px; margin: 0 auto; }
+
+  /* ── Action bar (no-print) ── */
+  .rc-actions {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .rc-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.55rem 1.2rem;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .rc-btn:hover { transform: translateY(-1px); }
+  .rc-btn-primary {
+    background: linear-gradient(135deg, var(--red), var(--red-dark));
+    color: white;
+    box-shadow: 0 4px 12px rgba(230,57,70,0.3);
+  }
+  .rc-btn-secondary {
+    background: var(--white);
+    color: var(--ink);
+    border: 1.5px solid var(--border);
+  }
+
+  /* ── Receipt wrapper ── */
+  .receipt-wrapper {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  /* ── Header ── */
+  .rc-header {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    color: white;
+    padding: 2.2rem 2.2rem 1.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .rc-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(230,57,70,0.15);
+  }
+  .rc-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; right: 60px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+
+  .rc-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+  }
+
+  .rc-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.5px;
+  }
+  .rc-brand-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: rgba(255,255,255,0.6);
+    margin-top: 3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .rc-receipt-no {
+    text-align: right;
+  }
+  .rc-receipt-no-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .rc-receipt-no-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    font-weight: 500;
+    color: white;
+    letter-spacing: 1px;
+  }
+  .rc-receipt-date {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    color: rgba(255,255,255,0.5);
+    margin-top: 2px;
+  }
+
+  /* Status stamps */
+  .rc-status-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .rc-method-badge {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+  }
+  .rc-method-cash   { background: rgba(254,243,199,0.2); color: #fde68a; border: 1px solid rgba(253,230,138,0.3); }
+  .rc-method-online { background: rgba(209,250,229,0.2); color: #6ee7b7; border: 1px solid rgba(110,231,183,0.3); }
+
+  .rc-stamp {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: 2px solid;
+    transform: rotate(-3deg);
+    display: inline-block;
+  }
+  .rc-stamp-paid    { color: #34d399; border-color: #34d399; }
+  .rc-stamp-pending { color: #fbbf24; border-color: #fbbf24; }
+
+  /* ── Body ── */
+  .rc-body { padding: 2rem 2.2rem; }
+
+  @media (max-width: 500px) {
+    .rc-header { padding: 1.5rem; }
+    .rc-body   { padding: 1.3rem 1.2rem; }
+  }
+
+  /* Section */
+  .rc-section { margin-bottom: 1.8rem; }
+  .rc-section-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Row */
+  .rc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 7px 0;
+    gap: 1rem;
+  }
+  .rc-row-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .rc-row-val {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+    max-width: 65%;
+  }
+  .rc-row-val.mono {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* ── Total ── */
+  .rc-total {
+    background: linear-gradient(135deg, #1a1a2e, #0f3460);
+    border-radius: 16px;
+    padding: 1.3rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .rc-total-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.6);
+  }
+  .rc-total-sub {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    margin-top: 3px;
+  }
+  .rc-total-sub.cash   { color: #fbbf24; }
+  .rc-total-sub.online { color: #34d399; }
+  .rc-total-amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: var(--red);
+  }
+
+  /* ── Footer ── */
+  .rc-footer {
+    border-top: 2px dashed var(--border);
+    padding-top: 1.3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .rc-booking-id-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 3px;
+    letter-spacing: 0.5px;
+  }
+  .rc-booking-id {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: #9ca3af;
+  }
+  .rc-thanks {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .rc-qr {
+    width: 72px; height: 72px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: #9ca3af;
+    text-align: center;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+</style>
+
+<%
+  const nights = Math.ceil((new Date(booking.checkOut) - new Date(booking.checkIn)) / (1000*60*60*24));
+  const pricePerNight = Math.round(booking.totalPrice / nights);
+%>
+
+<div class="rc-page">
+  <div class="rc-shell">
+
+    <!-- Action buttons -->
+    <div class="rc-actions no-print">
+      <button onclick="window.print()" class="rc-btn rc-btn-primary">🖨️ Print / Save PDF</button>
+      <a href="/my-bookings" class="rc-btn rc-btn-secondary">← My Bookings</a>
+      <a href="/listings/<%= booking.listing._id %>" class="rc-btn rc-btn-secondary">View Listing</a>
+    </div>
+
+    <div class="receipt-wrapper">
+
+      <!-- Header -->
+      <div class="rc-header">
+        <div class="rc-header-top">
+          <div>
+            <div class="rc-brand">🏠 Wanderlust</div>
+            <div class="rc-brand-sub">Booking Receipt</div>
+          </div>
+          <div class="rc-receipt-no">
+            <div class="rc-receipt-no-label">Receipt No.</div>
+            <div class="rc-receipt-no-val"><%= booking.receiptNumber %></div>
+            <div class="rc-receipt-date">
+              <%= new Date(booking.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}) %>
+            </div>
+          </div>
+        </div>
+
+        <div class="rc-status-row">
+          <% if (booking.paymentMethod === 'online') { %>
+            <span class="rc-method-badge rc-method-online">💳 Online Payment</span>
+          <% } else { %>
+            <span class="rc-method-badge rc-method-cash">💵 Cash Payment</span>
+          <% } %>
+          <% if (booking.paymentStatus === 'paid') { %>
+            <span class="rc-stamp rc-stamp-paid">PAID</span>
+          <% } else { %>
+            <span class="rc-stamp rc-stamp-pending">PENDING</span>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="rc-body">
+
+        <!-- Property -->
+        <div class="rc-section">
+          <div class="rc-section-title">🏠 Property</div>
+          <div class="rc-row">
+            <span class="rc-row-label">Name</span>
+            <span class="rc-row-val"><%= booking.listing.title %></span>
+          </div>
+          <div class="rc-row">
+            <span class="rc-row-label">Location</span>
+            <span class="rc-row-val"><%= booking.listing.location %>, <%= booking.listing.country %></span>
+          </div>
+          <div class="rc-row">
+            <span class="rc-row-label">Category</span>
+            <span class="rc-row-val"><%= booking.listing.category %></span>
+          </div>
+        </div>
+
+        <!-- Guest -->
+        <div class="rc-section">
+          <div class="rc-section-title">👤 Guest</div>
+          <div class="rc-row">
+            <span class="rc-row-label">Name</span>
+            <span class="rc-row-val"><%= booking.user.username %></span>
+          </div>
+          <div class="rc-row">
+            <span class="rc-row-label">Email</span>
+            <span class="rc-row-val"><%= booking.user.email %></span>
+          </div>
+        </div>
+
+        <!-- Stay -->
+        <div class="rc-section">
+          <div class="rc-section-title">📅 Stay Details</div>
+          <div class="rc-row">
+            <span class="rc-row-label">Check-in</span>
+            <span class="rc-row-val"><%= new Date(booking.checkIn).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'long',year:'numeric'}) %></span>
+          </div>
+          <div class="rc-row">
+            <span class="rc-row-label">Check-out</span>
+            <span class="rc-row-val"><%= new Date(booking.checkOut).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'long',year:'numeric'}) %></span>
+          </div>
+          <div class="rc-row">
+            <span class="rc-row-label">Duration</span>
+            <span class="rc-row-val"><%= nights %> <%= nights === 1 ? 'raat' : 'raatein' %></span>
+          </div>
+        </div>
+
+        <!-- Payment -->
+        <div class="rc-section">
+          <div class="rc-section-title">💳 Payment</div>
+          <div class="rc-row">
+            <span class="rc-row-label">Rate</span>
+            <span class="rc-row-val">₹<%= pricePerNight.toLocaleString('en-IN') %> / raat</span>
+          </div>
+          <div class="rc-row">
+            <span class="rc-row-label">Calculation</span>
+            <span class="rc-row-val">₹<%= pricePerNight.toLocaleString('en-IN') %> × <%= nights %></span>
+          </div>
+          <div class="rc-row">
+            <span class="rc-row-label">Method</span>
+            <span class="rc-row-val"><%= booking.paymentMethod === 'online' ? '💳 Online (Razorpay)' : '💵 Cash at property' %></span>
+          </div>
+          <% if (booking.razorpayPaymentId) { %>
+          <div class="rc-row">
+            <span class="rc-row-label">Transaction ID</span>
+            <span class="rc-row-val mono"><%= booking.razorpayPaymentId %></span>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- Total -->
+        <div class="rc-total">
+          <div>
+            <div class="rc-total-label">Total Amount</div>
+            <% if (booking.paymentMethod === 'cash') { %>
+              <div class="rc-total-sub cash">⚠️ Pay at property</div>
+            <% } else { %>
+              <div class="rc-total-sub online">✅ Payment received</div>
+            <% } %>
+          </div>
+          <div class="rc-total-amount">₹<%= booking.totalPrice.toLocaleString('en-IN') %></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="rc-footer">
+          <div>
+            <div class="rc-booking-id-label">Booking ID</div>
+            <div class="rc-booking-id"><%= booking._id %></div>
+            <div class="rc-thanks">Computer-generated receipt. Wanderlust ki taraf se dhanyavaad! 🙏</div>
+          </div>
+          <div class="rc-qr">Receipt<br>#<%= booking.receiptNumber %></div>
+        </div>
+
+      </div><!-- /rc-body -->
+    </div><!-- /receipt-wrapper -->
+  </div>
+</div>

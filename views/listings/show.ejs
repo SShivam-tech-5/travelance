@@ -1,0 +1,273 @@
+<% layout("/layouts/boilerplate") -%>
+
+<script>
+  const mapToken = "<%= process.env.MAP_TOKEN %>";
+  // NOTE: "owner" populated User document (jisme hash/salt jaise sensitive
+  // fields ho sakte hain) client-side JS mein bhejna theek nahi hai.
+  // Yahan map.js ko baaki saare fields waise hi mil rahe hain, sirf "owner"
+  // ko is JSON se hata diya gaya hai. Agar map.js ko owner.username bhi
+  // chahiye, toh neeche sirf "owner.username" add kar dena, poora object nahi.
+  const listing = <%- JSON.stringify({ ...listing.toObject(), owner: undefined }) %>;
+</script>
+
+<div class="container-lg py-4">
+  <div class="row g-4 g-lg-5">
+
+    <!-- LEFT: Image + Details -->
+    <div class="col-lg-7">
+
+      <!-- Hero Image with overlay -->
+      <div class="show-hero mb-4" id="listingGallery">
+        <div class="gallery-clip">
+          <div class="show-hero-track" id="galleryTrack">
+            <% for(let img of listing.images) { %>
+              <img src="<%= img.url %>" class="show-img" alt="<%= listing.title %>" />
+            <% } %>
+          </div>
+        </div>
+
+        <% if (listing.images.length > 1) { %>
+        <button type="button" class="gallery-nav gallery-prev" id="galleryPrev" aria-label="Previous photo">‹</button>
+        <button type="button" class="gallery-nav gallery-next" id="galleryNext" aria-label="Next photo">›</button>
+        <div class="gallery-dots" id="galleryDots">
+          <% listing.images.forEach((img, i) => { %>
+            <span class="gallery-dot<%= i === 0 ? ' active' : '' %>" data-index="<%= i %>"></span>
+          <% }) %>
+        </div>
+        <% } %>
+
+        <div class="show-hero-overlay"></div>
+        <div class="show-hero-bottom">
+          <div class="d-flex gap-2 flex-wrap">
+            <span class="show-meta-badge">
+              <i class="fa-solid fa-location-dot"></i>
+              <%= listing.location %>, <%= listing.country %>
+            </span>
+            <span class="show-meta-badge">
+              <i class="fa-solid fa-tag"></i>
+              <%= listing.category %>
+            </span>
+          </div>
+          <div class="price-display">
+            &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "—" %>
+            <span>/ night</span>
+          </div>
+        </div>
+      </div>
+
+      <style>
+        /* Gallery ke liye scoped styles - purani .show-img CSS (jo har image ko
+           absolute+inset:0 se stack kar deti thi) ko yahan override kiya hai
+           taaki ek time par sirf ek slide dikhe aur baaki side-scroll se aayein */
+        #listingGallery { position: relative; overflow: hidden; }
+        #listingGallery .gallery-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
+        #listingGallery .show-hero-track {
+          display: flex;
+          height: 100%;
+          transition: transform 0.35s ease;
+        }
+        #listingGallery .show-img {
+          position: static;
+          flex: 0 0 100%;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .gallery-nav {
+          position: absolute;
+          top: 50%;
+          transform: translateY(-50%);
+          z-index: 3;
+          width: 36px; height: 36px;
+          border-radius: 50%;
+          border: none;
+          background: rgba(0,0,0,0.45);
+          color: white;
+          font-size: 1.3rem;
+          line-height: 1;
+          cursor: pointer;
+          display: flex; align-items: center; justify-content: center;
+        }
+        .gallery-nav:hover { background: rgba(0,0,0,0.65); }
+        .gallery-prev { left: 14px; }
+        .gallery-next { right: 14px; }
+        .gallery-dots {
+          position: absolute;
+          top: 14px; right: 14px;
+          z-index: 3;
+          display: flex;
+          gap: 6px;
+        }
+        .gallery-dot {
+          width: 7px; height: 7px;
+          border-radius: 50%;
+          background: rgba(255,255,255,0.5);
+          cursor: pointer;
+        }
+        .gallery-dot.active { background: #fff; width: 18px; border-radius: 4px; }
+      </style>
+
+      <script>
+        (function() {
+          const track = document.getElementById('galleryTrack');
+          if (!track) return;
+          const slides = track.children;
+          const total = slides.length;
+          if (total <= 1) return;
+
+          let current = 0;
+          const dots = document.querySelectorAll('#galleryDots .gallery-dot');
+
+          function goTo(index) {
+            current = (index + total) % total;
+            track.style.transform = `translateX(-${current * 100}%)`;
+            dots.forEach((d, i) => d.classList.toggle('active', i === current));
+          }
+
+          document.getElementById('galleryPrev').addEventListener('click', () => goTo(current - 1));
+          document.getElementById('galleryNext').addEventListener('click', () => goTo(current + 1));
+          dots.forEach(dot => dot.addEventListener('click', () => goTo(Number(dot.dataset.index))));
+        })();
+      </script>
+
+      <!-- Title -->
+      <h1 class="page-heading mb-3"><%= listing.title %></h1>
+
+      <!-- Owner chip -->
+      <div class="owner-chip mb-4">
+        <div class="owner-avatar">
+          <%= listing.owner.username.charAt(0).toUpperCase() %>
+        </div>
+        Hosted by <strong style="margin-left:0.25rem"><%= listing.owner.username %></strong>
+      </div>
+
+      <!-- Description -->
+      <% if (listing.description) { %>
+        <p class="listing-desc">
+          <%= listing.description %>
+        </p>
+      <% } %>
+
+      <!-- Owner Buttons -->
+       <!-- yecloud ka hai new payment book wala -->
+       <% if (currUser && !listing.owner.equals(currUser._id)) { %>
+  <a href="/listings/<%= listing._id %>/bookings/new" class="btn btn-danger">
+    Book Now
+  </a>
+<% } %>
+<!-- yaha tak  -->
+      <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
+        <div class="btns mb-4">
+          <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-ink">
+            <i class="fa-solid fa-pen-to-square me-1"></i>Edit
+          </a>
+          <form method="POST" action="/listings/<%= listing._id %>?_method=DELETE" class="mb-0">
+            <button class="btn btn-danger-soft">
+              <i class="fa-solid fa-trash me-1"></i>Delete
+            </button>
+          </form>
+        </div>
+      <% } %>
+
+      <hr class="section-divider">
+
+      <!-- Map -->
+      <h2 class="show-section-title">Where you'll be</h2>
+      <div id="map" class="mb-5"></div>
+
+    </div>
+
+    <!-- RIGHT: Reviews -->
+    <div class="col-lg-5">
+
+      <!-- Leave a Review -->
+      <div class="form-card mb-4">
+        <h2 class="show-section-title">Leave a Review</h2>
+
+        <% if(!currUser) { %>
+          <!-- Not logged in — show nudge -->
+          <div class="login-nudge">
+            <div class="login-nudge-icon">
+              <i class="fa-solid fa-lock"></i>
+            </div>
+            <p class="login-nudge-text">You need to be logged in to leave a review.</p>
+            <a href="/login" class="btn btn-brand w-100">
+              <i class="fa-solid fa-arrow-right-to-bracket me-1"></i>
+              Login to Review
+            </a>
+          </div>
+        <% } else { %>
+          <!-- Logged in — show form -->
+          <form action="/listings/<%= listing.id %>/reviews" method="POST"
+            novalidate class="needs-validation">
+
+            <div class="mb-3">
+              <label class="form-label">Rating</label>
+              <fieldset class="starability-slot">
+                <input type="radio" id="no-rate" class="input-no-rate"
+                  name="review[rating]" value="1" checked aria-label="No rating." />
+                <input type="radio" id="first-rate1" name="review[rating]" value="1" />
+                <label for="first-rate1" title="Terrible">1 star</label>
+                <input type="radio" id="first-rate2" name="review[rating]" value="2" />
+                <label for="first-rate2" title="Not good">2 stars</label>
+                <input type="radio" id="first-rate3" name="review[rating]" value="3" />
+                <label for="first-rate3" title="Average">3 stars</label>
+                <input type="radio" id="first-rate4" name="review[rating]" value="4" />
+                <label for="first-rate4" title="Very good">4 stars</label>
+                <input type="radio" id="first-rate5" name="review[rating]" value="5" />
+                <label for="first-rate5" title="Amazing">5 stars</label>
+              </fieldset>
+            </div>
+
+            <div class="mb-3">
+              <label for="comment" class="form-label">Comment</label>
+              <textarea name="review[comment]" id="comment" rows="4"
+                class="form-control" placeholder="Share your experience…" required></textarea>
+              <div class="invalid-feedback">Please add a comment before submitting.</div>
+            </div>
+
+            <button class="btn btn-brand w-100">Submit Review</button>
+          </form>
+        <% } %>
+      </div>
+
+      <!-- All Reviews -->
+      <% if(listing.reviews.length > 0) { %>
+        <h2 class="show-section-title">
+          All Reviews
+          <span class="reviews-count">(<%= listing.reviews.length %>)</span>
+        </h2>
+
+        <div class="d-flex flex-column gap-3">
+          <% for(let review of listing.reviews) { %>
+            <div class="review-card">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="reviewer-name">@<%= review.author.username %></span>
+
+                <!-- Only review author can delete their own review -->
+                <% if(currUser && review.author._id.equals(currUser._id)) { %>
+                  <form method="POST"
+                    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                    class="mb-0">
+                    <button class="btn btn-danger-soft btn-sm review-del-btn">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </form>
+                <% } %>
+              </div>
+
+              <p class="starability-result mb-2" data-rating="<%= review.rating %>"></p>
+              <p class="review-comment"><%= review.comment %></p>
+            </div>
+          <% } %>
+        </div>
+
+      <% } else { %>
+        <p class="no-reviews-msg">No reviews yet — be the first!</p>
+      <% } %>
+
+    </div>
+  </div>
+</div>
+
+<script src="/js/map.js"></script>

@@ -1,0 +1,65 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+
+    <!-- Header -->
+    <h1 class="auth-title">Create account</h1>
+    <p class="auth-sub">Join Wanderlust and start exploring</p>
+
+    <form action="/signup" method="POST" class="needs-validation" novalidate>
+
+      <div class="mb-3">
+        <label for="username" class="form-label">Username</label>
+        <input
+          name="username"
+          id="username"
+          type="text"
+          class="form-control"
+          placeholder="Choose a username"
+          required
+        />
+        <div class="valid-feedback">Looks good!</div>
+        <div class="invalid-feedback">Please choose a username.</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="email" class="form-label">Email</label>
+        <input
+          name="email"
+          id="email"
+          type="email"
+          class="form-control"
+          placeholder="Enter your email"
+          required
+        />
+        <div class="invalid-feedback">Please enter a valid email.</div>
+      </div>
+
+      <div class="mb-3">
+        <label for="password" class="form-label">Password</label>
+        <input
+          name="password"
+          id="password"
+          type="password"
+          class="form-control"
+          placeholder="Create a password"
+          required
+        />
+        <div class="invalid-feedback">Please enter a password.</div>
+      </div>
+
+      <button class="btn btn-brand w-100 mt-2">
+        <i class="fa-solid fa-user-plus me-2"></i>Sign Up
+      </button>
+
+    </form>
+
+    <!-- Login redirect -->
+    <p style="text-align:center; font-size:0.85rem; color:var(--ink-muted); margin-top:1.25rem;">
+      Already have an account?
+      <a href="/login" style="color:var(--brand); text-decoration:none; font-weight:500;">Login</a>
+    </p>
+
+  </div>
+</div>
