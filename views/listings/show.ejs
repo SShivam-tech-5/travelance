@@ -2,11 +2,11 @@
 
 <script>
   const mapToken = "<%= process.env.MAP_TOKEN %>";
-  // NOTE: "owner" populated User document (jisme hash/salt jaise sensitive
-  // fields ho sakte hain) client-side JS mein bhejna theek nahi hai.
-  // Yahan map.js ko baaki saare fields waise hi mil rahe hain, sirf "owner"
-  // ko is JSON se hata diya gaya hai. Agar map.js ko owner.username bhi
-  // chahiye, toh neeche sirf "owner.username" add kar dena, poora object nahi.
+  // NOTE: Sending the fully-populated "owner" document (which may contain
+  // sensitive fields like hash/salt) to client-side JS is not safe.
+  // The rest of the listing fields are passed as-is, but "owner" has been
+  // removed from this JSON. If map.js also needs owner.username,
+  // add only "owner.username" below — do NOT pass the full object.
   const listing = <%- JSON.stringify({ ...listing.toObject(), owner: undefined }) %>;
 </script>
 
@@ -56,9 +56,9 @@
       </div>
 
       <style>
-        /* Gallery ke liye scoped styles - purani .show-img CSS (jo har image ko
-           absolute+inset:0 se stack kar deti thi) ko yahan override kiya hai
-           taaki ek time par sirf ek slide dikhe aur baaki side-scroll se aayein */
+        /* Scoped styles for gallery — overrides the old .show-img CSS (which used
+           absolute+inset:0 to stack all images) so that only one slide is visible
+           at a time, and the rest slide in from the side */
         #listingGallery { position: relative; overflow: hidden; }
         #listingGallery .gallery-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; }
         #listingGallery .show-hero-track {
@@ -149,13 +149,13 @@
       <% } %>
 
       <!-- Owner Buttons -->
-       <!-- yecloud ka hai new payment book wala -->
+       <!-- New booking button (payment flow) -->
        <% if (currUser && !listing.owner.equals(currUser._id)) { %>
   <a href="/listings/<%= listing._id %>/bookings/new" class="btn btn-danger">
     Book Now
   </a>
 <% } %>
-<!-- yaha tak  -->
+<!-- End booking button -->
       <% if(currUser && listing.owner._id.equals(currUser._id)) { %>
         <div class="btns mb-4">
           <a href="/listings/<%= listing._id %>/edit" class="btn btn-outline-ink">

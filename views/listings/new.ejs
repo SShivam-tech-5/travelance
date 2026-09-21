@@ -117,12 +117,12 @@
               let selectedFiles = [];
 
               input.addEventListener('change', () => {
-                // naye chuni gayi files ko purani list ke saath jodo (replace nahi)
+                // Merge newly selected files with the existing list (don't replace)
                 const newFiles = Array.from(input.files);
                 selectedFiles = selectedFiles.concat(newFiles).slice(0, MAX_FILES);
 
-                // input ka FileList dobara banao taaki form submit hone par
-                // saari accumulated files bhejein, sirf aakhri selection nahi
+                // Rebuild the FileList on the input so that all accumulated
+                // files are submitted with the form, not just the latest selection
                 const dt = new DataTransfer();
                 selectedFiles.forEach(f => dt.items.add(f));
                 input.files = dt.files;
