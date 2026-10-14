@@ -25,13 +25,13 @@ async function hasConflict(listingId, checkIn, checkOut, excludeBookingId = null
 function validateDates(checkInDate, checkOutDate) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  if (checkInDate < today) return "Check-in date aaj se pehle nahi ho sakti!";
-  if (checkOutDate <= checkInDate) return "Check-out date, check-in ke baad honi chahiye!";
+  if (checkInDate < today) return "Check-in date cannot be in the past!";
+  if (checkOutDate <= checkInDate) return "Check-out date must be after the check-in date!";
   return null;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 1: Booking form (dates choose karo)
+// STEP 1: Booking form (select your dates)
 // GET /listings/:id/bookings/new
 // ─────────────────────────────────────────────────────────────────────────────
 module.exports.renderBookingForm = async (req, res) => {
@@ -52,7 +52,7 @@ module.exports.renderBookingForm = async (req, res) => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// STEP 2: Dates submit → Payment method page dikhao
+// STEP 2: Dates submitted → show payment method page
 // POST /listings/:id/bookings/payment
 // ─────────────────────────────────────────────────────────────────────────────
 module.exports.renderPaymentPage = async (req, res) => {
@@ -75,20 +75,20 @@ module.exports.renderPaymentPage = async (req, res) => {
   }
 
   if (listing.owner.equals(req.user._id)) {
-    req.flash("error", "Tum apni khud ki listing book nahi kar sakte!");
+    req.flash("error", "You cannot book your own listing!");
     return res.redirect(`/listings/${id}`);
   }
 
   const conflict = await hasConflict(id, checkInDate, checkOutDate);
   if (conflict) {
-    req.flash("error", "Ye dates already booked hain! Doosri dates choose karo.");
+    req.flash("error", "These dates are already booked! Please choose different dates.");
     return res.redirect(`/listings/${id}/bookings/new`);
   }
 
   const nights = Math.ceil((checkOutDate - checkInDate) / (1000 * 60 * 60 * 24));
   const totalPrice = nights * listing.price;
 
-  // Dates session mein save karo taaki payment step pe available rahein
+  // Save dates in session so they are available on the payment step
   req.session.pendingBooking = {
     listingId: id,
     checkIn,
@@ -114,7 +114,7 @@ module.exports.renderPaymentPage = async (req, res) => {
 module.exports.createCashBooking = async (req, res) => {
   const pending = req.session.pendingBooking;
   if (!pending) {
-    req.flash("error", "Session expire ho gayi, dobara try karo!");
+    req.flash("error", "Session expired, please try again!");
     return res.redirect("/listings");
   }
 
@@ -122,7 +122,7 @@ module.exports.createCashBooking = async (req, res) => {
   const checkInDate = new Date(pending.checkIn);
   const checkOutDate = new Date(pending.checkOut);
 
-  // Pehle booking save karo (atomic insert)
+  // Save the booking first (atomic insert)
   const newBooking = new Booking({
     listing: pending.listingId,
     user: req.user._id,
@@ -134,7 +134,7 @@ module.exports.createCashBooking = async (req, res) => {
   });
   await newBooking.save();
 
-  // Ab check karo koi humse pehle isi date pe book to nahi kar gaya
+  // Now check if someone else booked these same dates before us
   const conflict = await Booking.findOne({
     listing: pending.listingId,
     checkIn: { $lt: checkOutDate },
@@ -145,12 +145,12 @@ module.exports.createCashBooking = async (req, res) => {
   if (conflict && conflict.createdAt < newBooking.createdAt) {
     await Booking.findByIdAndDelete(newBooking._id);
     delete req.session.pendingBooking;
-    req.flash("error", "Sorry! Ye dates abhi-abhi kisi aur ne book kar li hain. Doosri dates choose karo.");
+    req.flash("error", "Sorry! These dates were just booked by someone else. Please choose different dates.");
     return res.redirect(`/listings/${pending.listingId}/bookings/new`);
   }
 
   delete req.session.pendingBooking;
-  req.flash("success", "Booking confirmed! Receipt download karo.");
+  req.flash("success", "Booking confirmed! Download your receipt.");
   res.redirect(`/bookings/${newBooking._id}/receipt`);
 };
 
@@ -166,7 +166,7 @@ module.exports.createRazorpayOrder = async (req, res) => {
 
   try {
     const order = await razorpay.orders.create({
-      amount: pending.totalPrice * 100, // paise mein
+      amount: pending.totalPrice * 100, // amount in paise (smallest INR unit)
       currency: "INR",
       receipt: `wl_${Date.now()}`,
       notes: {
@@ -177,12 +177,12 @@ module.exports.createRazorpayOrder = async (req, res) => {
     res.json({ orderId: order.id, amount: order.amount });
   } catch (err) {
     console.error("Razorpay order error:", err);
-    res.status(500).json({ error: "Payment order create nahi hua!" });
+    res.status(500).json({ error: "Failed to create payment order!" });
   }
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ONLINE: Payment verify karo aur booking save karo
+// ONLINE: Verify payment and save booking
 // POST /listings/:id/bookings/verify-payment
 // ─────────────────────────────────────────────────────────────────────────────
 module.exports.verifyAndCreateOnlineBooking = async (req, res) => {
@@ -254,13 +254,13 @@ module.exports.showReceipt = async (req, res) => {
     .populate("user");
 
   if (!booking) {
-    req.flash("error", "Booking nahi mili!");
+    req.flash("error", "Booking not found!");
     return res.redirect("/my-bookings");
   }
 
-  // Sirf booking karne wala hi receipt dekh sakta hai
+  // Only the booking owner can view the receipt
   if (!booking.user._id.equals(req.user._id)) {
-    req.flash("error", "Yeh tumhari booking nahi hai!");
+    req.flash("error", "This booking does not belong to you!");
     return res.redirect("/my-bookings");
   }
 
@@ -293,17 +293,17 @@ module.exports.cancelBooking = async (req, res) => {
   const booking = await Booking.findById(bookingId);
 
   if (!booking) {
-    req.flash("error", "Booking nahi mili!");
+    req.flash("error", "Booking not found!");
     return res.redirect("/my-bookings");
   }
   if (!booking.user.equals(req.user._id)) {
-    req.flash("error", "Ye tumhari booking nahi hai!");
+    req.flash("error", "This booking does not belong to you!");
     return res.redirect("/my-bookings");
   }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   if (booking.checkIn <= today) {
-    req.flash("error", "Shuru ho chuki ya past bookings cancel nahi ho sakti!");
+    req.flash("error", "Cannot cancel a booking that has already started or is in the past!");
     return res.redirect("/my-bookings");
   }
 

@@ -280,7 +280,7 @@
       <div class="empty-state">
         <div class="empty-icon">🏖️</div>
         <div class="empty-title">No upcoming bookings</div>
-        <div class="empty-sub">Koi listing book karo aur yahan dikhegi!</div>
+        <div class="empty-sub">Book a listing and it will appear here!</div>
         <a href="/listings" class="btn-empty">Explore Listings</a>
       </div>
     <% } else { %>
@@ -335,12 +335,12 @@
             <div class="bk-footer">
               <div>
                 <span class="bk-price">₹<%= booking.totalPrice.toLocaleString('en-IN') %></span>
-                <span class="bk-nights"><%= nights %> raat</span>
+                <span class="bk-nights"><%= nights %> night</span>
               </div>
               <div class="bk-actions">
                 <a href="/bookings/<%= booking._id %>/receipt" class="btn-sm">🧾 Receipt</a>
                 <form action="/bookings/<%= booking._id %>?_method=DELETE" method="POST" style="margin:0;"
-                  onsubmit="return confirm('Booking cancel karna chahte ho?')">
+                  onsubmit="return confirm('Are you sure you want to cancel this booking?')">
                   <button type="submit" class="btn-sm danger">✕ Cancel</button>
                 </form>
               </div>
@@ -362,7 +362,7 @@
       <div class="empty-state">
         <div class="empty-icon">📭</div>
         <div class="empty-title">No past bookings</div>
-        <div class="empty-sub">Tumhari completed trips yahan dikhenge</div>
+        <div class="empty-sub">Your completed trips will appear here</div>
       </div>
     <% } else { %>
       <% pastBookings.forEach(booking => {
@@ -404,7 +404,7 @@
             <div class="bk-footer">
               <div>
                 <span class="bk-price" style="color:var(--muted); font-size:1.05rem;">₹<%= booking.totalPrice.toLocaleString('en-IN') %></span>
-                <span class="bk-nights"><%= nights %> raat</span>
+                <span class="bk-nights"><%= nights %> night</span>
               </div>
               <a href="/bookings/<%= booking._id %>/receipt" class="btn-sm">🧾 Receipt</a>
             </div>

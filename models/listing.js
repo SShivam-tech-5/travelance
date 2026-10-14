@@ -28,7 +28,7 @@ const listingSchema=new Schema({
   geometry: {
     type: {
       type: String, // GeoJSON type
-      enum: ["Point"], // sirf Point allow hoga
+      enum: ["Point"], // only "Point" type is allowed
       required: true
     },
     coordinates: {
@@ -99,7 +99,7 @@ module.exports=Listing;
 //   geometry: {
 //     type: {
 //       type: String, // GeoJSON type
-//       enum: ["Point"], // sirf Point allow hoga
+//       enum: ["Point"], // only "Point" type is allowed
 //       default: "Point"
 //     },
 //     coordinates: {

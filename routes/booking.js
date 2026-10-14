@@ -5,7 +5,7 @@ const wrapAsync = require("../utils/wrapAsync");
 const bookingController = require("../controllers/bookings");
 const { isLoggedIn, validateBooking } = require("../middleware");
 
-// Step 1: Booking form (dates select karo)
+// Step 1: Booking form (select your dates)
 router.get("/new", isLoggedIn, wrapAsync(bookingController.renderBookingForm));
 
 // Step 2: Dates submit → Payment method page

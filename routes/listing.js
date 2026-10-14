@@ -25,14 +25,13 @@ router
 
     //  search
      router.get("/search", listingController.searchListings);
-    //  new aaj kiya 
-    // My Listings (owner ki apni listings)
+    // My Listings (owner's own listings)
 router.get("/my-listings", isLoggedIn, wrapAsync(listingController.myListings));
 
 // Category filter route
-// IMPORTANT: ye "/:id" route se PEHLE hona chahiye, warna Express
-// "/listings/category/Trending" ko "/:id" route se match kar dega
-// (id = "category") aur Listing.findById("category") CastError dega.
+// IMPORTANT: This must come BEFORE the "/:id" route, otherwise Express will
+// match "/listings/category/Trending" against "/:id" (where id = "category")
+// and Listing.findById("category") will throw a CastError.
 router.get("/category/:category", async (req, res) => {
   try {
     const category = req.params.category;
@@ -45,8 +44,8 @@ router.get("/category/:category", async (req, res) => {
 });
 
 // Edit route
-// Ye bhi "/:id" se pehle hona zaroori hai, warna "/listings/<id>/edit"
-// ka GET request "/:id" route ko match kar sakta hai depending on order.
+// This must also come BEFORE "/:id", otherwise a GET to "/listings/<id>/edit"
+// could be matched by the "/:id" route depending on route order.
 router.get("/:id/edit",isLoggedIn,isOwner,wrapAsync(listingController.renderEditForm));
 
     router

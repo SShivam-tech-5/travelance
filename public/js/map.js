@@ -12,9 +12,9 @@
       .setLngLat(listing.geometry.coordinates)
       .addTo(map);
 
-// Popup create karo (but don't addTo map directly)
+// Create popup (but don't addTo map directly)
 const popup = new maptilersdk.Popup({ offset: 25 })
   .setHTML(`<h3>${listing.title}</h3><p>Exact Location will be  provided after booking</p> `);
 
-// Marker ke saath popup bind karo
+// Bind popup to the marker
 marker.setPopup(popup);

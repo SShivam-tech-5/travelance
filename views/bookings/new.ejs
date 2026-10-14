@@ -297,7 +297,7 @@
       <div>
         <div class="listing-name"><%= listing.title %></div>
         <div class="listing-loc">📍 <%= listing.location %>, <%= listing.country %></div>
-        <div class="listing-price">₹<%= listing.price.toLocaleString('en-IN') %> <span>/ raat</span></div>
+        <div class="listing-price">₹<%= listing.price.toLocaleString('en-IN') %> <span>/ night</span></div>
       </div>
     </div>
 
@@ -311,13 +311,13 @@
             <label for="checkIn">Check-in</label>
             <input type="date" id="checkIn" name="checkIn" required
               min="<%= new Date().toISOString().split('T')[0] %>">
-            <div class="invalid-feedback">Date choose karo</div>
+            <div class="invalid-feedback">Please select a date</div>
           </div>
           <div class="date-field">
             <label for="checkOut">Check-out</label>
             <input type="date" id="checkOut" name="checkOut" required
               min="<%= new Date().toISOString().split('T')[0] %>">
-            <div class="invalid-feedback">Date choose karo</div>
+            <div class="invalid-feedback">Please select a date</div>
           </div>
         </div>
 
@@ -374,7 +374,7 @@
     if (checkInInput.value) {
       if (isDateBlocked(checkInInput.value)) {
         checkInInput.value = '';
-        alert('Yeh date already booked hai! Doosri date choose karo.');
+        alert('This date is already booked! Please choose a different date.');
         return;
       }
       const next = new Date(checkInInput.value);
@@ -388,7 +388,7 @@
   checkOutInput.addEventListener('change', () => {
     if (checkOutInput.value && isDateBlocked(checkOutInput.value)) {
       checkOutInput.value = '';
-      alert('Yeh date already booked hai! Doosri date choose karo.');
+      alert('This date is already booked! Please choose a different date.');
       return;
     }
     updatePreview();
@@ -398,7 +398,7 @@
     if (checkInInput.value && checkOutInput.value) {
       const nights = Math.ceil((new Date(checkOutInput.value) - new Date(checkInInput.value)) / 86400000);
       if (nights > 0) {
-        document.getElementById('nights-text').textContent = nights + (nights === 1 ? ' raat' : ' raatein');
+        document.getElementById('nights-text').textContent = nights + (nights === 1 ? ' night' : ' nights');
         document.getElementById('total-price').textContent = '₹' + (nights * pricePerNight).toLocaleString('en-IN');
         preview.classList.add('show');
         return;

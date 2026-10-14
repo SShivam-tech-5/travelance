@@ -69,8 +69,8 @@ const sessionOptions={
     resave:false,
     saveUninitialized:true,
      cookie:{
-        // 7 din = 7 * 24 * 60 * 60 * 1000 ms
-        // pehle sirf 7 * 24 * 60 * 1000 tha jo ~2.8 ghante hi banta tha
+        // 7 days = 7 * 24 * 60 * 60 * 1000 ms
+        // Previously was only 7 * 24 * 60 * 1000 which was only ~2.8 hours
         expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly:true,

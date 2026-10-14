@@ -37,7 +37,7 @@ module.exports.index=async(req,res)=>{
     console.log(listing);
     res.render("listings/show.ejs",{listing});
 };
-// ye mai comment kar raha hu check karne ke kiye 
+// Commented out for testing
 module.exports.createListing = async (req, res, next) => {
   const newListing = new Listing(req.body.listing);
   newListing.owner = req.user._id;
@@ -49,8 +49,8 @@ module.exports.createListing = async (req, res, next) => {
     }));
   }
 
-  // geometry schema mein required hai, isliye geocoding fail hone par bhi
-  // ek fallback coordinate dena zaroori hai, warna newListing.save() ValidationError dega
+  // The geometry field is required in the schema, so even if geocoding fails
+  // we must provide a fallback coordinate, otherwise newListing.save() will throw a ValidationError
   let coords = null;
   try {
     coords = await geocodeAddress(req.body.listing.location);
@@ -60,11 +60,11 @@ module.exports.createListing = async (req, res, next) => {
 
   newListing.geometry = {
     type: "Point",
-    coordinates: coords || [0, 0] // fallback agar address geocode na ho paaye
+    coordinates: coords || [0, 0] // fallback if address cannot be geocoded
   };
 
   if (!coords) {
-    req.flash("error", "Location map par sahi se nahi mil paayi, listing phir bhi bana di gayi hai.");
+    req.flash("error", "Location could not be found on the map accurately, but your listing was still created.");
   }
 
   await newListing.save();
@@ -79,7 +79,7 @@ module.exports.createListing = async (req, res, next) => {
       req.flash("error","Listing you requested for does not exist !");
        return res.redirect("/listings");
     }
-     // schema mein "image" nahi, "images" array hai - pehli image ka url lo, agar images hi na ho toh empty string
+     // The schema uses "images" array, not "image" — get the first image's URL, or empty string if none
      let originalImageUrl = (listing.images && listing.images.length > 0) ? listing.images[0].url : "";
      if (originalImageUrl) {
        originalImageUrl = originalImageUrl.replace("/upload","/upload/h_250,w_250");
@@ -90,9 +90,9 @@ module.exports.createListing = async (req, res, next) => {
 module.exports.updateListing = async (req, res) => {
   let {id} = req.params;
 
-  // findByIdAndUpdate bina {new:true} ke OLD document return karta hai,
-  // isliye pehle fresh document nikalo aur .set() se update karo taaki
-  // ek hi .save() call mein sab changes consistently save hon
+  // findByIdAndUpdate without {new:true} returns the OLD document,
+  // so we fetch the fresh document first and use .set() to apply updates,
+  // then call a single .save() so all changes are stored consistently
   let listing = await Listing.findById(id);
   if (!listing) {
     req.flash("error", "Listing you requested for does not exist !");
@@ -115,7 +115,7 @@ module.exports.updateListing = async (req, res) => {
     }
   }
 
-  // ✅ Naye images add karo (replace nahi, add karo)
+  // Add new images (append, do not replace existing ones)
   if (req.files && req.files.length > 0) {
     const newImages = req.files.map(f => ({
       url: f.path,
@@ -151,8 +151,8 @@ module.exports.updateListing = async (req, res) => {
 
     console.log("Search query:", query);
 
-    // user input mein regex special characters (., *, (, etc.) escape karo
-    // warna invalid regex se error ya unexpected match ho sakta hai
+    // Escape regex special characters in user input (., *, (, etc.)
+    // to prevent invalid regex errors or unexpected matches
     const safeQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
     // Flexible search: title OR location OR category OR country
@@ -175,7 +175,7 @@ module.exports.updateListing = async (req, res) => {
 
 
 
-// new abhi 
+// My Listings — fetch all listings owned by the current user
 module.exports.myListings = async (req, res) => {
   const userId = req.user._id;
   const myListing = await Listing.find({ owner: userId });

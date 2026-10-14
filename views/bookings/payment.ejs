@@ -294,7 +294,7 @@
 
       <div class="summary-total">
         <div>
-          <div class="summary-total-label">₹<%= listing.price.toLocaleString('en-IN') %> × <%= nights %> raatein</div>
+          <div class="summary-total-label">₹<%= listing.price.toLocaleString('en-IN') %> × <%= nights %> nights</div>
         </div>
         <div class="summary-total-amount">₹<%= totalPrice.toLocaleString('en-IN') %></div>
       </div>
@@ -392,7 +392,7 @@
         key: '<%= razorpayKeyId %>',
         amount: data.amount,
         currency: 'INR',
-        name: 'Wanderlust',
+        name: 'Travelance',
         description: <%- JSON.stringify(listing.title) %>,
         order_id: data.orderId,
         handler: function(response) {
@@ -416,7 +416,7 @@
       rzp.open();
     } catch(e) {
       console.error(e);
-      alert('Kuch error aaya! Dobara try karo.');
+      alert('Something went wrong! Please try again.');
       btn.disabled = false;
       btn.textContent = 'Pay ₹<%= totalPrice.toLocaleString("en-IN") %> Securely →';
     }

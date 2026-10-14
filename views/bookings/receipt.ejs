@@ -330,7 +330,7 @@
       <div class="rc-header">
         <div class="rc-header-top">
           <div>
-            <div class="rc-brand">🏠 Wanderlust</div>
+            <div class="rc-brand">🏠 Travelance</div>
             <div class="rc-brand-sub">Booking Receipt</div>
           </div>
           <div class="rc-receipt-no">
@@ -402,7 +402,7 @@
           </div>
           <div class="rc-row">
             <span class="rc-row-label">Duration</span>
-            <span class="rc-row-val"><%= nights %> <%= nights === 1 ? 'raat' : 'raatein' %></span>
+            <span class="rc-row-val"><%= nights %> <%= nights === 1 ? 'night' : 'nights' %></span>
           </div>
         </div>
 
@@ -411,7 +411,7 @@
           <div class="rc-section-title">💳 Payment</div>
           <div class="rc-row">
             <span class="rc-row-label">Rate</span>
-            <span class="rc-row-val">₹<%= pricePerNight.toLocaleString('en-IN') %> / raat</span>
+            <span class="rc-row-val">₹<%= pricePerNight.toLocaleString('en-IN') %> / night</span>
           </div>
           <div class="rc-row">
             <span class="rc-row-label">Calculation</span>
@@ -447,7 +447,7 @@
           <div>
             <div class="rc-booking-id-label">Booking ID</div>
             <div class="rc-booking-id"><%= booking._id %></div>
-            <div class="rc-thanks">Computer-generated receipt. Wanderlust ki taraf se dhanyavaad! 🙏</div>
+            <div class="rc-thanks">Computer-generated receipt. Thank you for choosing Travelance! 🙏</div>
           </div>
           <div class="rc-qr">Receipt<br>#<%= booking.receiptNumber %></div>
         </div>

@@ -47,7 +47,7 @@ const bookingSchema = new Schema({
   receiptNumber: {
     type: String,
     unique: true,
-    sparse: true, // ✅ null values pe duplicate error nahi aayega
+    sparse: true, // ✅ null values won't trigger a duplicate key error
   },
  
     
