@@ -1,20 +1,28 @@
 import React, { useEffect, useState, useMemo } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { apiRequest } from "../api/client.js";
 import { cloudinaryTransform, formatDate, formatINR, getNights } from "../utils/constants.js";
 import { useFlash } from "../context/FlashContext.jsx";
 import BookingSteps from "../components/BookingSteps.jsx";
+import BookingCalendar from "../components/BookingCalendar.jsx";
+
+function addDaysStr(dateStr, days) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().split("T")[0];
+}
 
 export default function BookingNewPage() {
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { showError } = useFlash();
 
   const [listing, setListing] = useState(null);
   const [existingBookings, setExistingBookings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [checkIn, setCheckIn] = useState("");
-  const [checkOut, setCheckOut] = useState("");
+  const [checkIn, setCheckIn] = useState(searchParams.get("checkIn") || "");
+  const [checkOut, setCheckOut] = useState(searchParams.get("checkOut") || "");
   const [submitting, setSubmitting] = useState(false);
 
   const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
@@ -56,41 +64,46 @@ export default function BookingNewPage() {
   const hasRangeOverlap = (inStr, outStr) =>
     bookedRanges.some((r) => inStr < r.checkOut && outStr > r.checkIn);
 
-  const handleCheckInChange = (e) => {
-    const val = e.target.value;
+  const handleQuickPreset = (numNights) => {
+    let start = checkIn && checkIn >= todayStr ? checkIn : addDaysStr(todayStr, 1);
+    // Find first conflict-free window up to 60 days ahead
+    for (let offset = 0; offset < 60; offset++) {
+      const candidateIn = offset === 0 ? start : addDaysStr(todayStr, offset);
+      const candidateOut = addDaysStr(candidateIn, numNights);
+      if (!hasRangeOverlap(candidateIn, candidateOut)) {
+        setCheckIn(candidateIn);
+        setCheckOut(candidateOut);
+        return;
+      }
+    }
+    showError(`Could not find ${numNights} consecutive open nights in the next 60 days.`);
+  };
+
+  const handleCheckInInput = (val) => {
     if (val && isDateBlocked(val)) {
-      showError("This date is already booked! Please choose a different date.");
+      showError("This date is already booked. Please choose another date.");
       setCheckIn("");
       return;
     }
     setCheckIn(val);
-    if (checkOut && val && checkOut <= val) {
-      setCheckOut("");
-    }
+    if (checkOut && val && checkOut <= val) setCheckOut("");
   };
 
-  const handleCheckOutChange = (e) => {
-    const val = e.target.value;
+  const handleCheckOutInput = (val) => {
     if (val && isDateBlocked(val)) {
-      showError("This date is already booked! Please choose a different date.");
+      showError("This date is already booked. Please choose another date.");
       setCheckOut("");
       return;
     }
     if (val && checkIn && hasRangeOverlap(checkIn, val)) {
-      showError("Your selected range overlaps an existing booking! Please pick different dates.");
+      showError("Your selected range overlaps an existing booking.");
       setCheckOut("");
       return;
     }
     setCheckOut(val);
   };
 
-  const minCheckOut = useMemo(() => {
-    if (!checkIn) return todayStr;
-    const next = new Date(checkIn);
-    next.setDate(next.getDate() + 1);
-    return next.toISOString().split("T")[0];
-  }, [checkIn, todayStr]);
-
+  const minCheckOut = checkIn ? addDaysStr(checkIn, 1) : todayStr;
   const nights = getNights(checkIn, checkOut);
   const estimatedTotal = nights > 0 && listing ? nights * listing.price : 0;
 
@@ -98,6 +111,10 @@ export default function BookingNewPage() {
     e.preventDefault();
     if (!checkIn || !checkOut) {
       showError("Please select both check-in and check-out dates.");
+      return;
+    }
+    if (hasRangeOverlap(checkIn, checkOut)) {
+      showError("Your selected range overlaps an existing booking.");
       return;
     }
     setSubmitting(true);
@@ -119,9 +136,12 @@ export default function BookingNewPage() {
 
   if (loading) {
     return (
-      <div className="spinner-wrap">
-        <div className="spinner-border spinner-border-sm text-danger" role="status" />
-        <span>Loading availability...</span>
+      <div className="booking-flow-page">
+        <div className="skeleton-box mb-3" style={{ height: 40, width: "45%" }} />
+        <div className="booking-flow-grid">
+          <div className="skeleton-box" style={{ height: 420, borderRadius: 22 }} />
+          <div className="skeleton-box" style={{ height: 340, borderRadius: 24 }} />
+        </div>
       </div>
     );
   }
@@ -130,46 +150,86 @@ export default function BookingNewPage() {
 
   const thumbUrl =
     listing.images && listing.images.length > 0
-      ? cloudinaryTransform(listing.images[0].url, "w_128,h_128,c_fill")
+      ? cloudinaryTransform(listing.images[0].url, "w_260,h_200,c_fill")
       : "";
 
   return (
-    <div className="bk-page my-3">
-      <div className="bk-shell">
-        <BookingSteps activeStep={1} />
-        <div className="bk-crumb">
-          <Link to="/listings">Listings</Link>
-          <span>›</span>
-          <Link to={`/listings/${listing._id}`}>{listing.title}</Link>
-          <span>›</span>
-          <span>Book</span>
-        </div>
+    <div className="booking-flow-page">
+      <BookingSteps activeStep={1} />
 
-        <h1 className="bk-title">Choose Your Dates</h1>
-        <p className="bk-subtitle">Select check-in and check-out to continue</p>
+      <nav className="show-breadcrumb" aria-label="Breadcrumb">
+        <Link to="/listings">Explore</Link>
+        <span>›</span>
+        <Link to={`/listings/${listing._id}`}>{listing.title}</Link>
+        <span>›</span>
+        <span>Select Dates</span>
+      </nav>
 
-        <div className="bk-listing-mini">
-          {thumbUrl ? (
-            <img src={thumbUrl} className="bk-listing-img" alt={listing.title} />
-          ) : (
-            <div className="bk-listing-img-ph">🏠</div>
-          )}
-          <div>
-            <div className="bk-listing-name">{listing.title}</div>
-            <div className="bk-listing-loc">
-              📍 {listing.location}, {listing.country}
+      <header className="booking-flow-header">
+        <h1 className="booking-flow-title">
+          Plan your stay<em>.</em>
+        </h1>
+        <p className="booking-flow-sub">
+          Pick available check-in and check-out dates directly from the live calendar.
+        </p>
+      </header>
+
+      <div className="booking-flow-grid">
+        {/* LEFT: Calendar + Manual Inputs */}
+        <div>
+          <section className="bk-luxe-card">
+            <div className="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-1">
+              <div>
+                <h2 className="bk-luxe-card-title">Choose your dates</h2>
+                <p className="bk-luxe-card-sub">
+                  {checkIn && !checkOut
+                    ? "Now select your check-out date."
+                    : nights > 0
+                    ? `${nights} night${nights !== 1 ? "s" : ""} selected`
+                    : "Tap any available check-in date to begin."}
+                </p>
+              </div>
+              {(checkIn || checkOut) && (
+                <button
+                  type="button"
+                  className="btn btn-outline-ink btn-sm"
+                  onClick={() => {
+                    setCheckIn("");
+                    setCheckOut("");
+                  }}
+                >
+                  Clear dates
+                </button>
+              )}
             </div>
-            <div className="bk-listing-price">
-              ₹{formatINR(listing.price)} <span>/ night</span>
+
+            <div className="quick-stay-row">
+              <span className="quick-stay-label">Quick pick:</span>
+              {[2, 3, 5, 7].map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className="quick-stay-chip"
+                  onClick={() => handleQuickPreset(n)}
+                >
+                  {n === 2 ? "Weekend · 2 nights" : n === 7 ? "1 week" : `${n} nights`}
+                </button>
+              ))}
             </div>
-          </div>
-        </div>
 
-        <form onSubmit={handleSubmit}>
-          <div className="bk-form-card">
-            <div className="form-section-label">📅 Stay Duration</div>
+            <BookingCalendar
+              checkIn={checkIn}
+              checkOut={checkOut}
+              bookedRanges={bookedRanges}
+              onSelectRange={(newIn, newOut) => {
+                setCheckIn(newIn);
+                setCheckOut(newOut);
+              }}
+              onBlockedClick={showError}
+            />
 
-            <div className="date-grid">
+            {/* Direct Date Inputs (always synced with calendar) */}
+            <div className="date-grid mt-3">
               <div className="date-field">
                 <label htmlFor="checkIn">Check-in</label>
                 <input
@@ -177,8 +237,7 @@ export default function BookingNewPage() {
                   id="checkIn"
                   min={todayStr}
                   value={checkIn}
-                  onChange={handleCheckInChange}
-                  required
+                  onChange={(e) => handleCheckInInput(e.target.value)}
                 />
               </div>
               <div className="date-field">
@@ -188,27 +247,17 @@ export default function BookingNewPage() {
                   id="checkOut"
                   min={minCheckOut}
                   value={checkOut}
-                  onChange={handleCheckOutChange}
-                  required
+                  onChange={(e) => handleCheckOutInput(e.target.value)}
                 />
               </div>
             </div>
 
-            {nights > 0 && (
-              <div className="price-preview">
-                <div>
-                  <div className="price-preview-label">Estimated Total</div>
-                  <div className="price-preview-nights">
-                    {nights} {nights === 1 ? "night" : "nights"}
-                  </div>
-                </div>
-                <div className="price-preview-total">₹{formatINR(estimatedTotal)}</div>
-              </div>
-            )}
-
             {existingBookings.length > 0 && (
-              <div className="booked-alert">
-                <div className="booked-alert-title">⚠️ Already booked dates</div>
+              <div className="booked-alert mt-3">
+                <div className="booked-alert-title">
+                  <i className="fa-solid fa-calendar-xmark" />
+                  Upcoming reserved dates
+                </div>
                 <ul className="booked-dates-list">
                   {existingBookings.map((b, i) => (
                     <li key={b._id || i}>
@@ -219,15 +268,106 @@ export default function BookingNewPage() {
                 </ul>
               </div>
             )}
-          </div>
+          </section>
 
-          <button type="submit" className="btn-primary-red" disabled={submitting}>
-            {submitting ? "Checking availability..." : "Continue to Payment →"}
-          </button>
-          <Link to={`/listings/${listing._id}`} className="btn-ghost">
-            ← Back to Listing
-          </Link>
-        </form>
+          <section className="bk-luxe-card">
+            <h2 className="bk-luxe-card-title">Booking reassurance</h2>
+            <div className="guarantee-list">
+              <div className="guarantee-item">
+                <i className="fa-solid fa-circle-check" />
+                <span>Free cancellation anytime before your check-in date.</span>
+              </div>
+              <div className="guarantee-item">
+                <i className="fa-solid fa-circle-check" />
+                <span>Choose between online Razorpay checkout or cash on arrival.</span>
+              </div>
+              <div className="guarantee-item">
+                <i className="fa-solid fa-circle-check" />
+                <span>Instant digital receipt generated as soon as you confirm.</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        {/* RIGHT: Sticky Trip Summary */}
+        <aside>
+          <form className="trip-summary-sticky" onSubmit={handleSubmit}>
+            <div className="trip-listing-row">
+              {thumbUrl ? (
+                <img src={thumbUrl} className="trip-listing-thumb" alt={listing.title} />
+              ) : (
+                <div className="trip-listing-thumb d-flex align-items-center justify-content-center">
+                  <i className="fa-solid fa-house" style={{ color: "var(--brand)" }} />
+                </div>
+              )}
+              <div style={{ minWidth: 0 }}>
+                <div className="trip-listing-cat">{listing.category}</div>
+                <div className="trip-listing-title">{listing.title}</div>
+                <div className="trip-listing-loc">
+                  <i className="fa-solid fa-location-dot me-1" style={{ color: "var(--brand)" }} />
+                  {listing.location}, {listing.country}
+                </div>
+              </div>
+            </div>
+
+            <div className="trip-date-pair">
+              <div className="trip-date-box">
+                <div className="trip-date-box-label">Check-in</div>
+                <div className="trip-date-box-val">
+                  {checkIn ? formatDate(checkIn) : "Select date"}
+                </div>
+              </div>
+              <div className="trip-date-box">
+                <div className="trip-date-box-label">Check-out</div>
+                <div className="trip-date-box-val">
+                  {checkOut ? formatDate(checkOut) : "Select date"}
+                </div>
+              </div>
+            </div>
+
+            <div className="trip-price-rows">
+              <div className="trip-price-row">
+                <span>Nightly rate</span>
+                <span>₹{formatINR(listing.price)}</span>
+              </div>
+              {nights > 0 && (
+                <>
+                  <div className="trip-price-row">
+                    <span>
+                      ₹{formatINR(listing.price)} × {nights} night{nights !== 1 ? "s" : ""}
+                    </span>
+                    <span>₹{formatINR(estimatedTotal)}</span>
+                  </div>
+                  <div className="trip-price-row">
+                    <span>Service fee</span>
+                    <span style={{ color: "#166534", fontWeight: 600 }}>Free</span>
+                  </div>
+                  <div className="trip-price-total">
+                    <span>Total</span>
+                    <span>₹{formatINR(estimatedTotal)}</span>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="reserve-btn-luxe"
+              disabled={submitting || nights <= 0}
+            >
+              <i className={`fa-solid ${submitting ? "fa-spinner fa-spin" : "fa-arrow-right"}`} />
+              {submitting
+                ? "Checking availability..."
+                : nights > 0
+                ? "Continue to Payment"
+                : "Select dates to continue"}
+            </button>
+
+            <Link to={`/listings/${listing._id}`} className="btn-ghost mt-2">
+              ← Back to Listing
+            </Link>
+          </form>
+        </aside>
       </div>
     </div>
   );

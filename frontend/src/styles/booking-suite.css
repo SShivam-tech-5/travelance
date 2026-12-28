@@ -1,0 +1,754 @@
+/* ══════════════════════════════════════════════════════
+   TRAVELANCE — BOOKING SUITE (Dates, Payment, Receipt, Trips)
+══════════════════════════════════════════════════════ */
+
+.booking-flow-page {
+  padding: 1.5rem 0 4.5rem;
+}
+
+.booking-flow-header {
+  margin-bottom: 1.5rem;
+}
+
+.booking-flow-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.85rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0.35rem 0 0.35rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.booking-flow-title em {
+  color: var(--brand);
+  font-style: italic;
+}
+
+.booking-flow-sub {
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+.booking-flow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(310px, 0.85fr);
+  gap: clamp(1.5rem, 3.5vw, 2.75rem);
+  align-items: stretch;
+}
+
+.booking-flow-grid > aside {
+  align-self: stretch;
+}
+
+@media (max-width: 991px) {
+  .booking-flow-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bk-luxe-card {
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  padding: clamp(1.25rem, 2.5vw, 1.75rem);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.25rem;
+}
+
+.bk-luxe-card-title {
+  font-family: var(--font-display);
+  font-size: 1.42rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.25rem;
+}
+
+.bk-luxe-card-sub {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 0 0 1.15rem;
+}
+
+/* Quick Stay Preset Chips */
+.quick-stay-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.quick-stay-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-right: 0.2rem;
+}
+
+.quick-stay-chip {
+  padding: 0.34rem 0.82rem;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.quick-stay-chip:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+/* Interactive Calendar */
+.cal-shell {
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 1.1rem;
+  background: var(--surface);
+}
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.9rem;
+}
+
+.cal-month-title {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.cal-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: #fff;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.cal-nav-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+  background: var(--surface-warm);
+}
+
+.cal-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.45rem;
+}
+
+.cal-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.cal-day-empty {
+  height: 40px;
+}
+
+.cal-day-btn {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  font-variant-numeric: lining-nums tabular-nums;
+  position: relative;
+}
+
+.cal-day-btn:hover:not(:disabled) {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
+.cal-day-btn.past {
+  color: #c2b8b0;
+  cursor: not-allowed;
+}
+
+.cal-day-btn.booked {
+  color: #a89f97;
+  text-decoration: line-through;
+  background: repeating-linear-gradient(
+    -45deg,
+    #f3ece6,
+    #f3ece6 4px,
+    #faf6f2 4px,
+    #faf6f2 8px
+  );
+  cursor: not-allowed;
+}
+
+.cal-day-btn.in-range {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  border-radius: 6px;
+}
+
+.cal-day-btn.selected {
+  background: linear-gradient(135deg, #f15239, #c82f1b);
+  color: #fff;
+  font-weight: 700;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(224, 60, 40, 0.28);
+}
+
+.cal-day-btn.today-dot::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.cal-day-btn.selected.today-dot::after {
+  background: #fff;
+}
+
+.cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.cal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.cal-legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+/* Trip Summary Sticky Sidebar */
+.trip-summary-sticky {
+  position: sticky;
+  top: 96px;
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  padding: 1.5rem;
+  box-shadow: var(--shadow-sticky);
+}
+
+.trip-listing-row {
+  display: flex;
+  gap: 0.95rem;
+  align-items: center;
+  padding-bottom: 1.15rem;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 1.15rem;
+}
+
+.trip-listing-thumb {
+  width: 92px;
+  height: 72px;
+  border-radius: 14px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--surface-warm);
+}
+
+.trip-listing-cat {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--brand);
+}
+
+.trip-listing-title {
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--ink);
+  line-height: 1.25;
+  margin: 0.15rem 0;
+}
+
+.trip-listing-loc {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.trip-date-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+
+.trip-date-box {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 0.65rem 0.8rem;
+}
+
+.trip-date-box-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 0.15rem;
+}
+
+.trip-date-box-val {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.trip-price-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+  margin-bottom: 1.1rem;
+  font-size: 0.88rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.trip-price-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-secondary);
+}
+
+.trip-price-total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.65rem;
+  margin-top: 0.15rem;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Payment Method Luxury Cards */
+.pay-option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pay-option-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  width: 100%;
+  text-align: left;
+  padding: 1.15rem 1.2rem;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-subtle);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.pay-option-card:hover {
+  border-color: var(--border-strong);
+  background: #fff;
+}
+
+.pay-option-card.active {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: 0 0 0 3px var(--brand-glow);
+}
+
+.pay-option-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+
+.pay-option-title {
+  font-weight: 600;
+  font-size: 0.96rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pay-option-desc {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin-top: 0.2rem;
+}
+
+.pay-radio-dot {
+  margin-left: auto;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pay-option-card.active .pay-radio-dot {
+  border-color: var(--brand);
+}
+
+.pay-option-card.active .pay-radio-dot::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+.pay-tag-chip {
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 0.14rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+
+.guarantee-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin-top: 0.5rem;
+}
+
+.guarantee-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  font-size: 0.84rem;
+  color: var(--ink-secondary);
+}
+
+.guarantee-item i {
+  color: #16a34a;
+  margin-top: 3px;
+}
+
+/* My Bookings / Trips Dashboard */
+.trips-page {
+  padding: 1.75rem 0 4.5rem;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.trips-stats-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (max-width: 640px) {
+  .trips-stats-row {
+    grid-template-columns: 1fr;
+    gap: 0.7rem;
+  }
+}
+
+.trips-stat-card {
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 1.1rem 1.3rem;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.trips-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.trips-stat-value {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 600;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.trips-stat-label {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.trips-tabs {
+  display: inline-flex;
+  background: var(--surface-warm);
+  padding: 0.3rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 1.5rem;
+  gap: 0.25rem;
+}
+
+.trips-tab-btn {
+  border: none;
+  background: transparent;
+  padding: 0.48rem 1.15rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.trips-tab-btn.active {
+  background: #fff;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-card);
+}
+
+.trip-horiz-card {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  background: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 1.2rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.trip-horiz-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+}
+
+.trip-horiz-card.past {
+  opacity: 0.85;
+}
+
+.trip-horiz-media {
+  position: relative;
+  min-height: 195px;
+  background: var(--surface-warm);
+}
+
+.trip-horiz-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.trip-countdown-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: rgba(23, 18, 14, 0.82);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.25rem 0.68rem;
+  border-radius: var(--radius-pill);
+}
+
+.trip-horiz-body {
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.trip-horiz-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.trip-horiz-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin: 0 0 0.2rem;
+  line-height: 1.15;
+}
+
+.trip-status-pills {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.trip-horiz-dates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.trip-horiz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 768px) {
+  .trip-horiz-card {
+    grid-template-columns: 1fr;
+  }
+  .trip-horiz-media {
+    height: 190px;
+  }
+  .trip-horiz-dates {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Upgraded Receipt Executive Theme */
+.rc-luxe-page {
+  padding: 1.5rem 0 4.5rem;
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+.rc-luxe-wrapper {
+  background: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-sticky);
+}
+
+.rc-luxe-header {
+  background:
+    radial-gradient(ellipse 80% 80% at 90% 10%, rgba(224, 60, 40, 0.32), transparent 55%),
+    linear-gradient(135deg, #1b1411 0%, #2c1e18 100%);
+  color: #fff;
+  padding: 2.2rem 2.2rem 1.85rem;
+}
+
+.rc-luxe-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+}
+
+.rc-luxe-brand span {
+  color: #ff8c76;
+}
+
+.rc-luxe-total {
+  background: linear-gradient(135deg, #1b1411, #2c1e18);
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.75rem 0 1.5rem;
+  color: #fff;
+}
+
+.rc-luxe-total-amount {
+  font-family: var(--font-display);
+  font-size: 2.15rem;
+  font-weight: 600;
+  color: #ff9480;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+@media print {
+  .rc-luxe-page {
+    padding: 0;
+    max-width: 100%;
+  }
+  .rc-luxe-wrapper {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+}
