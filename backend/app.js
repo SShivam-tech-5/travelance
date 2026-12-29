@@ -100,6 +100,11 @@ passport.use(new LocalStrategy(User.authenticate()));
 passport.serializeUser(User.serializeUser());
 passport.deserializeUser(User.deserializeUser());
 
+// Root route for hosting health checks
+app.get("/", (req, res) => {
+  res.json({ status: "ok", service: "Travelance API" });
+});
+
 // Public client config (never expose secret keys)
 app.get("/api/config", (req, res) => {
   res.json({
